@@ -72,3 +72,6 @@ label.small { font-size: 13px; color: var(--muted); display: block; margin: 8px 
 .opt { display: block; width: 100%; text-align: left; margin-top: 8px; }
 .opt.right { background: #e3f4ec; border-color: var(--ok); color: var(--ok); }
 .opt.wrong { background: var(--soft); border-color: var(--accent); color: var(--accent); }
+.word .en { margin: 4px 0 6px; font-size: 15px; color: #374151; }
+.flash .en { margin-top: 6px; font-size: 15px; color: #374151; }
+textarea.mine { min-height: 56px; margin-top: 2px; }

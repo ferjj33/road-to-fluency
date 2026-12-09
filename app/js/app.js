@@ -119,10 +119,13 @@ const wordCard = (w, { compact = false } = {}) => {
   return `<div class="card word">
     <div class="term"><span>${h(w.term)}</span><button class="say" data-say="${h(w.term)}">🔊</button></div>
     <div class="es">${h(w.es)} ${compact ? pill : ''}</div>
-    ${compact ? '' : `<div class="ex">${h(w.ex)} <button class="say" data-say="${h(w.ex)}">🔊</button></div>
+    ${w.en ? `<div class="en">🇺🇸 <i>${h(w.en)}</i> ${compact ? '' : `<button class="say" data-say="${h(w.en)}">🔊</button>`}</div>` : ''}
+    ${compact ? '' : `${[w.ex, ...(w.more || [])].filter(Boolean).map((x) => `<div class="ex">${h(x)} <button class="say" data-say="${h(x)}">🔊</button></div>`).join('')}
     ${w.pron ? `<div class="meta">🗣️ ${h(w.pron)}</div>` : ''}
     ${w.tip ? `<div class="meta">💡 ${h(w.tip)}</div>` : ''}
-    <div class="meta">${h(w.type || '')} · ${pill}</div>`}
+    <div class="meta">${h(w.type || '')} · ${pill}</div>
+    ${st !== 'known' ? `<label class="small">✍️ Tu turno: escribe una oración tuya con «${h(w.term)}» (sobre tu trabajo, tu vida o el viaje)</label>
+    <textarea class="mine" data-mine="${w.id}" placeholder="Tu oración en inglés…">${h(S.userWords[w.id]?.mine)}</textarea>` : ''}`}
     <div class="row"><button class="btn" data-known="${w.id}" data-on="${st === 'known' ? 0 : 1}">${st === 'known' ? 'Desmarcar "ya la sabía"' : 'Ya la sabía'}</button></div>
   </div>`;
 };
@@ -160,7 +163,7 @@ function viewToday() {
 
   if (C.isWordDay(d)) {
     html += `<h2>Palabras del día ${future ? '(vista previa)' : ''}</h2>`;
-    html += words.length ? words.map((w) => wordCard(w)).join('')
+    html += words.length ? words.map((w) => wordCard(w)).join('') + `<div class="row"><button class="btn" data-copymine="${d}">📋 Copiar mis oraciones para que Claude las corrija</button></div>`
       : `<div class="card empty">Se terminó el banco de vocabulario. Agrega el próximo lote a <b>data/words.json</b> (ver README).</div>`;
   } else {
     html += `<h2>Domingo de repaso</h2><div class="card sub">Sin palabras nuevas: repasa la semana, escribe y escucha.</div>`;
@@ -205,9 +208,10 @@ function viewReview() {
   return `<h2>${ui.practice ? 'Práctica libre' : 'Repaso'} · ${q.length} pendientes</h2>
   <div class="card flash">
     <div class="term">${h(w.term)} <button class="say" data-say="${h(w.term)}">🔊</button></div>
-    ${ui.revealed ? `<div>${h(w.es)}</div><div class="sub" style="margin-top:8px"><i>${h(w.ex)}</i></div>
+    ${ui.revealed ? `<div>${h(w.es)}</div>${w.en ? `<div class="en">🇺🇸 <i>${h(w.en)}</i></div>` : ''}<div class="sub" style="margin-top:8px"><i>${h(w.ex)}</i></div>
+      ${S.userWords[w.id]?.mine ? `<div class="sub" style="margin-top:8px">✍️ Tu oración: ${h(S.userWords[w.id].mine)}</div>` : ''}
       <div class="row" style="justify-content:center"><button class="btn bad" data-grade="0">Otra vez</button><button class="btn good" data-grade="1">La sabía</button></div>`
-    : `<div class="sub">¿Qué significa? Dila en una oración en voz alta.</div>
+    : `<div class="sub">¿Qué significa? Antes de mostrar, di en voz alta una oración NUEVA tuya con esta expresión.</div>
       <div class="row" style="justify-content:center"><button class="btn primary" data-reveal>Mostrar</button></div>`}
   </div>`;
 }
@@ -351,6 +355,13 @@ $view.addEventListener('click', async (e) => {
     const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: file.name });
     return a.click();
   }
+  if (ds.copymine) {
+    const lines = dayWords(ds.copymine).filter((w) => S.userWords[w.id]?.mine?.trim()).map((w, i) => `${i + 1}. ${w.term}: ${S.userWords[w.id].mine.trim()}`);
+    if (!lines.length) return toast('Primero escribe al menos una oración en los recuadros ✍️.');
+    const txt = `Corrígeme estas oraciones. Dime si suenan naturales para un nativo de EE. UU. y cómo lo diría él:\n${lines.join('\n')}`;
+    await navigator.clipboard?.writeText(txt).catch(() => {});
+    return toast('Copiado. Pégalo en tu chat con Claude.');
+  }
   if ('copyknown' in ds) {
     const terms = [...BANK, ...S.custom].filter((w) => statusOf(w.id) === 'known').map((w) => w.term).join('\n');
     await navigator.clipboard?.writeText(terms).catch(() => {});
@@ -369,6 +380,7 @@ $view.addEventListener('change', (e) => {
 $view.addEventListener('input', (e) => {
   const t = e.target;
   if (t.dataset.field) { day(ui.date)[t.dataset.field] = t.value; save(); }
+  if (t.dataset.mine) { (S.userWords[t.dataset.mine] ||= { status: 'learning', box: 0, due: TODAY, seen: TODAY }).mine = t.value; save(); }
   if (t.id === 'q') { ui.q = t.value; const pos = t.selectionStart; render(); const q = document.getElementById('q'); q.focus(); q.setSelectionRange(pos, pos); }
 });
 

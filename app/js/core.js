@@ -250,7 +250,7 @@ export function tasksFor(d) {
     ];
   }
   return [
-    { id: 'vocab', label: '5 expresiones nuevas', detail: 'Escúchalas 🔊, repite cada ejemplo 3 veces y escribe una oración propia (idealmente sobre tu trabajo) con cada una.', minutes: 15 },
+    { id: 'vocab', label: '5 expresiones nuevas', detail: 'Lee la explicación en inglés, escucha los 3 ejemplos 🔊 y repítelos. Después escribe tu propia oración en el recuadro ✍️ de cada una y cópialas para que Claude las corrija.', minutes: 20 },
     { id: 'grammar', label: 'Gramática: ' + grammarFor(d).title, detail: GRAMMAR_DAILY[wd](grammarFor(d)), minutes: 10 },
     { id: 'speak', label: 'Práctica oral', detail: SPEAK[p][wd - 1], minutes: 15 },
     { id: 'listen', label: 'Escucha', detail: LISTEN[p][wd % 2], minutes: 20 },
