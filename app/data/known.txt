@@ -1,0 +1,11 @@
+# Palabras / frases que YA conoces: una por línea. Se excluyen del plan como "nuevas".
+# Edita esta lista antes de empezar (y cuando la app te muestre palabras que ya sabías,
+# usa "Copiar conocidas" en Progreso y pega aquí el resultado).
+schedule
+deadline
+actually
+eventually
+figure out
+catch up
+bandwidth
+wrap up

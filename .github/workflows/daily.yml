@@ -1,0 +1,22 @@
+name: Notificación diaria
+
+on:
+  schedule:
+    # 11:00 UTC = 8:00 en Argentina (UTC-3). Ajusta a tu zona horaria.
+    # GitHub puede demorar el cron unos minutos.
+    - cron: '0 11 * * *'
+  workflow_dispatch: {} # botón "Run workflow" para probar a mano
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/notify.mjs
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          APP_URL: ${{ vars.APP_URL }}
+          TZ_NAME: America/Argentina/Buenos_Aires
