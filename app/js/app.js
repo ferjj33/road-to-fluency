@@ -119,6 +119,7 @@ const wordCard = (w, { compact = false } = {}) => {
   return `<div class="card word">
     <div class="term"><span>${h(w.term)}</span><button class="say" data-say="${h(w.term)}">🔊</button></div>
     <div class="es">${h(w.es)} ${compact ? pill : ''}</div>
+    ${w.act && st !== 'known' ? `<div class="meta" style="color:var(--accent)">🔁 Para activar: ya la entiendes, pero no te sale sola. Úsala hoy en 2 oraciones en voz alta.</div>` : ''}
     ${w.en ? `<div class="en">🇺🇸 <i>${h(w.en)}</i> ${compact ? '' : `<button class="say" data-say="${h(w.en)}">🔊</button>`}</div>` : ''}
     ${compact ? '' : `${[w.ex, ...(w.more || [])].filter(Boolean).map((x) => `<div class="ex">${h(x)} <button class="say" data-say="${h(x)}">🔊</button></div>`).join('')}
     ${w.pron ? `<div class="meta">🗣️ ${h(w.pron)}</div>` : ''}

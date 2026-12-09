@@ -118,7 +118,7 @@ I'm down · sounds like a plan · I could go either way · no rush · I'm all se
 
 **Domingo 13/12: repaso semanal**, párrafo de 150 palabras y escucha larga.
 
-El banco actual (`words.json`, 100 expresiones) cubre hasta el **30 de diciembre**. Para todo el plan hacen falta unas 515. El resto del banco se va a generar a partir del diagnóstico (vocabulario, gramática y muestra hablada). Ver "Cómo seguir" en el README.
+El banco actual (`words.json`, 200 expresiones, de las que 19 se excluyen porque ya las usas) cubre hasta el **19 de enero**. Para todo el plan hacen falta unas 515. El resto del banco se va a generar a partir del diagnóstico (vocabulario, gramática y muestra hablada). Ver "Cómo seguir" en el README.
 
 ---
 
