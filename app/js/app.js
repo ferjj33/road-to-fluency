@@ -35,7 +35,7 @@ function dayWords(d) {
   const ws = C.wordsForDay(BANK, knownSet(), d);
   if (d <= TODAY && ws.length) {
     day(d).words = ws.map((w) => w.id);
-    for (const w of ws) S.userWords[w.id] ||= { status: 'learning', box: 0, due: C.addDays(d, 1), seen: d };
+    for (const w of ws) S.userWords[w.id] ||= { status: 'learning', box: 0, due: d, seen: d };
     save();
   }
   return ws;
@@ -59,6 +59,7 @@ function dueCards() {
     .map(([id]) => BY_ID[id]).filter(Boolean);
 }
 function grade(id, ok) {
+  if (ui.practice) return; // práctica libre: no cambia el calendario de repaso
   const u = S.userWords[id];
   u.box = ok ? (u.box || 0) + 1 : 0;
   if (u.box >= C.SRS_INTERVALS.length) u.status = 'mastered';
@@ -81,13 +82,33 @@ function streak() {
 }
 
 // ---------------- Voz (pronunciación en inglés de EE. UU., gratis y offline en la mayoría de teléfonos) ----------------
+let VOICE = null;
+function pickVoice() {
+  const vs = ('speechSynthesis' in window) ? speechSynthesis.getVoices() : [];
+  const us = vs.filter((v) => v.lang.replace('_', '-').toLowerCase() === 'en-us');
+  VOICE = us.find((v) => /samantha|google us|aaron|nicky|ava|allison/i.test(v.name)) || us[0] || null;
+}
+if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+let saidOnce = false;
 function say(text) {
-  if (!('speechSynthesis' in window)) return alert('Tu navegador no soporta voz.');
-  const u = new SpeechSynthesisUtterance(text.replace(/\(.*?\)/g, ''));
-  u.lang = 'en-US'; u.rate = 0.92;
-  const v = speechSynthesis.getVoices().find((v) => v.lang === 'en-US');
-  if (v) u.voice = v;
-  speechSynthesis.cancel(); speechSynthesis.speak(u);
+  if (!('speechSynthesis' in window)) return alert('Este navegador no tiene voz. Prueba abrir la app desde Safari (iPhone) o Chrome (Android).');
+  const synth = window.speechSynthesis;
+  // En iPhone, speak() debe ejecutarse directo en el toque; cancel() justo antes hace que a veces no suene.
+  if (synth.speaking || synth.pending) synth.cancel();
+  if (!VOICE) pickVoice();
+  const u = new SpeechSynthesisUtterance(text.replace(/\(.*?\)/g, '').trim());
+  u.lang = 'en-US'; u.rate = 0.9; u.volume = 1;
+  if (VOICE) u.voice = VOICE;
+  synth.resume();
+  synth.speak(u);
+  if (!saidOnce) {
+    saidOnce = true;
+    setTimeout(() => { if (!synth.speaking && !synth.pending) toast('¿No se oye? En iPhone, desactiva el modo silencio (botón lateral) y sube el volumen.'); }, 1500);
+  }
+}
+function toast(msg) {
+  const t = Object.assign(document.createElement('div'), { className: 'toast', textContent: msg });
+  document.body.appendChild(t); setTimeout(() => t.remove(), 4500);
 }
 
 // ---------------- Vistas ----------------
@@ -135,7 +156,7 @@ function viewToday() {
     <div class="term"><span>${h(g.title)}</span></div>
     <div class="es" style="margin-top:6px">${h(g.rule)}</div>
     ${g.ex.map((x) => `<div class="ex">${h(x)} <button class="say" data-say="${h(x)}">🔊</button></div>`).join('')}
-    <div class="meta">🏋️ ${h(g.drill)}</div></div>`;
+    <div class="meta">🏋️ ${h(g.drill)}</div>${viewGrammarQuiz(d)}</div>`;
 
   if (C.isWordDay(d)) {
     html += `<h2>Palabras del día ${future ? '(vista previa)' : ''}</h2>`;
@@ -150,15 +171,38 @@ function viewToday() {
   return html;
 }
 
+function viewGrammarQuiz(d) {
+  const list = C.grammarQuiz(d);
+  if (!list.length) return '<div class="meta">Los ejercicios de este tema llegan con el próximo lote.</div>';
+  const q = ui.gq && ui.gq.d === d ? ui.gq : null;
+  const best = S.days[d]?.grammarScore;
+  if (!q) return `<div class="row"><button class="btn primary" data-gstart>Practicar (${list.length} ejercicios)</button>
+    ${best != null ? `<span class="sub" style="align-self:center">Último: ${best}/${list.length}</span>` : ''}</div>`;
+  if (q.i >= q.items.length) return `<div class="flash"><div class="term">${q.score}/${q.items.length}</div>
+    <div class="sub">${q.score === q.items.length ? '¡Perfecto! 🎉' : 'Repítelo hasta sacar todo bien.'}</div>
+    <div class="row" style="justify-content:center"><button class="btn" data-gstart>Otra vez</button><button class="btn" data-gclose>Cerrar</button></div></div>`;
+  const it = q.items[q.i];
+  return `<div style="margin-top:12px"><div class="sub">Ejercicio ${q.i + 1} de ${q.items.length} · ${q.score} bien</div>
+    <div style="font-size:18px;font-weight:600;margin:6px 0">${h(it.s)}</div>
+    ${it.opts.map((o) => `<button class="btn opt ${q.picked ? (o === it.ok ? 'right' : o === q.picked ? 'wrong' : '') : ''}" data-gpick="${h(o)}">${h(o)}</button>`).join('')}
+    ${q.picked ? `<div class="meta" style="margin-top:8px">${q.picked === it.ok ? '✅' : '❌'} ${h(it.why)}</div>
+      <div class="row"><button class="btn primary" data-gnext>${q.i + 1 < q.items.length ? 'Siguiente' : 'Ver resultado'}</button>
+      <button class="say" data-say="${h(it.s.replace('___', it.ok))}">🔊</button></div>` : ''}</div>`;
+}
+
 function viewReview() {
   if (!ui.review) ui.review = dueCards().map((w) => w.id);
   const q = ui.review;
   if (!q.length) {
+    ui.practice = false;
     const n = S.days[TODAY]?.reviews || 0;
-    return `<h2>Repaso</h2><div class="card empty">${n ? `✅ Repaso de hoy terminado (${n} tarjetas).` : 'No hay tarjetas pendientes hoy.'}</div>`;
+    const seen = Object.values(S.userWords).filter((u) => u.status === 'learning' || u.status === 'mastered').length;
+    return `<h2>Repaso</h2><div class="card empty">${n ? `✅ Repaso de hoy terminado (${n} tarjetas).` : 'No hay tarjetas pendientes hoy.'}
+      ${seen ? `<div class="row" style="justify-content:center"><button class="btn primary" data-practice>Practicar mis ${seen} expresiones</button></div>
+      <div class="sub" style="margin-top:6px">Práctica libre: no cambia tu calendario de repaso.</div>` : ''}</div>`;
   }
   const w = BY_ID[q[0]];
-  return `<h2>Repaso · ${q.length} pendientes</h2>
+  return `<h2>${ui.practice ? 'Práctica libre' : 'Repaso'} · ${q.length} pendientes</h2>
   <div class="card flash">
     <div class="term">${h(w.term)} <button class="say" data-say="${h(w.term)}">🔊</button></div>
     ${ui.revealed ? `<div>${h(w.es)}</div><div class="sub" style="margin-top:8px"><i>${h(w.ex)}</i></div>
@@ -257,12 +301,39 @@ $view.addEventListener('click', async (e) => {
   if (ds.filter) return go('words', { filter: ds.filter });
   if (ds.known) { setKnown(ds.known, ds.on === '1'); ui.review = null; return render(); }
   if ('reveal' in ds) { ui.revealed = true; return render(); }
+  if ('gstart' in ds) {
+    const items = C.grammarQuiz(ui.date).map((x) => ({ ...x, opts: [...x.opts].sort(() => Math.random() - 0.5) })).sort(() => Math.random() - 0.5);
+    ui.gq = { d: ui.date, items, i: 0, score: 0, picked: null };
+    return render();
+  }
+  if ('gclose' in ds) { ui.gq = null; return render(); }
+  if (ds.gpick && ui.gq && !ui.gq.picked) {
+    ui.gq.picked = ds.gpick;
+    if (ds.gpick === ui.gq.items[ui.gq.i].ok) ui.gq.score++;
+    return render();
+  }
+  if ('gnext' in ds && ui.gq) {
+    ui.gq.i++; ui.gq.picked = null;
+    if (ui.gq.i >= ui.gq.items.length) {
+      const rec = day(ui.gq.d);
+      rec.grammarScore = ui.gq.score;
+      if (C.tasksFor(ui.gq.d).some((t) => t.id === 'grammar')) rec.done.grammar = true;
+      save();
+    }
+    return render();
+  }
+  if ('practice' in ds) {
+    ui.practice = true; ui.revealed = false;
+    ui.review = Object.entries(S.userWords).filter(([, u]) => u.status === 'learning' || u.status === 'mastered')
+      .map(([id]) => id).filter((id) => BY_ID[id]).sort(() => Math.random() - 0.5);
+    return render();
+  }
   if (ds.grade) {
     const id = ui.review.shift();
     grade(id, ds.grade === '1');
     if (ds.grade === '0') ui.review.push(id); // vuelve al final de la cola de hoy
     ui.revealed = false;
-    if (!ui.review.length) day(TODAY).done.review = true, save();
+    if (!ui.review.length && !ui.practice) day(TODAY).done.review = true, save();
     return render();
   }
   if ('add' in ds) {
@@ -302,6 +373,8 @@ $view.addEventListener('input', (e) => {
 });
 
 function boot() {
+  for (const u of Object.values(S.userWords)) if (u.status === 'learning' && !u.box && u.seen && u.due > TODAY) u.due = u.seen <= TODAY ? TODAY : u.due;
+  save();
   BY_ID = Object.fromEntries([...BANK, ...S.custom].map((w) => [w.id, w]));
   ui.review = null;
   render();

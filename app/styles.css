@@ -68,3 +68,7 @@ label.small { font-size: 13px; color: var(--muted); display: block; margin: 8px 
 .filters button { border: 1px solid var(--line); background: #fff; border-radius: 99px; padding: 6px 12px; font-size: 13px; white-space: nowrap; }
 .filters button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
 .empty { text-align: center; color: var(--muted); padding: 20px; }
+.toast { position: fixed; left: 16px; right: 16px; bottom: calc(80px + var(--safe-b)); background: var(--ink); color: #fff; padding: 12px 14px; border-radius: 12px; font-size: 14px; z-index: 20; }
+.opt { display: block; width: 100%; text-align: left; margin-top: 8px; }
+.opt.right { background: #e3f4ec; border-color: var(--ok); color: var(--ok); }
+.opt.wrong { background: var(--soft); border-color: var(--accent); color: var(--accent); }

@@ -1,6 +1,6 @@
 // Service worker: la app funciona sin conexión. Estrategia "network first" para que los
 // cambios que subas (nuevos lotes de palabras) lleguen enseguida, con caché como respaldo.
-const CACHE = 'rtf-v1';
+const CACHE = 'rtf-v2';
 const ASSETS = ['./', 'index.html', 'styles.css', 'js/app.js', 'js/core.js', 'data/words.json', 'data/known.txt', 'manifest.json', 'icons/icon-192.png'];
 
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS))); self.skipWaiting(); });

@@ -176,13 +176,58 @@ export const GRAMMAR = [
     ex: ['I was walking down Fifth Avenue when it started raining.', 'We had just sat down when the waiter came.', 'It turned out the place was closed.'],
     drill: 'Cuenta en 2 min la mejor historia de un viaje anterior usando los tres tiempos.' },
 ];
-export const grammarFor = (d) => GRAMMAR[Math.min(GRAMMAR.length - 1, Math.max(0, Math.floor((diffDays(START, d) + 1) / 7)))];
+// Ejercicios de gramática: "frase|correcta|incorrecta|incorrecta|por qué". Las semanas de repaso mezclan otras.
+const Q = {
+  0: `If it ___ tomorrow, we'll move the shoot indoors.|rains|will rain|would rain|Posible: if + presente (nunca will después de if).
+If I ___ you, I'd take the job.|were|am|would be|Hipotético: if + pasado ("were" para todas las personas).
+If you're free later, ___ me a text.|send|you'll send|would send|If + presente → imperativo.
+What would you do if you ___ the lottery?|won|win|would win|Hipotético: if + pasado.
+If the client ___ the budget, we'll add a video.|approves|will approve|would approve|Posible: if + presente → will.
+I ___ to New York more often if flights were cheaper.|'d go|'ll go|go|Hipotético → would.
+If we don't hurry, we ___ the train.|'ll miss|'d miss|miss|Posible → will.
+If I had more time, I ___ a course.|'d take|'ll take|took|Hipotético → would.`,
+  1: `If I ___ about the party, I would have come.|had known|knew|would have known|Condicional 3: if + had + participio.
+We ___ the account if we had answered faster.|would have kept|would keep|had kept|Resultado en el pasado → would have.
+If I hadn't studied marketing, I ___ in this industry now.|wouldn't be|wouldn't have been|won't be|Mixto: condición pasada → resultado presente.
+You ___ the show last night. It was amazing!|should've seen|should see|must see|Should have + participio: lo que convenía en el pasado.
+I ___ called, but my phone died.|would've|will have|would|Would have = lo habría hecho.
+If she ___ the earlier flight, she'd be here by now.|had taken|took|would take|Mixto: condición en el pasado.
+We ___ tested it first. Now we have to redo everything.|should have|must have|would|Arrepentimiento → should have.
+If I'd left earlier, I ___ stuck in traffic.|wouldn't have gotten|wouldn't get|didn't get|Condicional 3 → would have + participio.`,
+  2: `I ___ sushi in New York last year.|had|have had|have|"Last year" es un momento terminado → past simple.
+___ a Broadway show?|Have you ever seen|Did you ever saw|Do you ever see|"Ever" (experiencia) → present perfect.
+We ___ three new clients so far this year.|'ve signed|signed|sign|"So far" → present perfect.
+She ___ here since 2021.|'s worked|works|worked|"Since" → present perfect.
+When ___ the campaign?|did you launch|have you launched|you launched|"When" pregunta por un momento → past simple.
+I ___ my passport yet.|haven't renewed|didn't renew|don't renew|"Yet" → present perfect.
+They ___ the office two weeks ago.|moved|have moved|move|"Ago" → past simple.
+This is the first time I ___ to the US.|'ve been|went|am|"The first time" → present perfect.`,
+  4: `You ___ be exhausted after that flight.|must|can't|should have|Deducción segura en presente → must.
+That ___ be Mike. He's in Chicago this week.|can't|mustn't|must|Imposible → can't (no mustn't).
+She's not replying. She ___ be in a meeting.|might|must to|can't have|Posibilidad → might.
+The lights are off. They ___ gone home.|must have|can't have|should|Deducción segura sobre el pasado → must have.
+He ___ read my email. He asked the same question again.|can't have|mustn't have|must have|Imposible en el pasado → can't have.
+I ___ left my keys at the office. I'm not sure.|might have|must|can't|Posible en el pasado → might have.
+"I've been working since 6 a.m." "You ___ be starving!"|must|might have|can't|Reacción típica: must be.
+The deal ___ fallen through. They're still negotiating.|can't have|must have|might|Imposible → can't have.`,
+};
+const MIX = { 3: [0, 1, 2], 15: [0, 1, 4], 16: [0, 1, 2, 4] };
+const parseQ = (txt) => txt.trim().split('\n').map((l) => { const [s, ok, a, b, why] = l.split('|'); return { s, ok, opts: [ok, a, b], why }; });
+export const weekIndex = (d) => Math.min(GRAMMAR.length - 1, Math.max(0, Math.floor((diffDays(START, d) + 1) / 7)));
+/** Ejercicios de la semana (vacío si todavía no se cargaron). */
+export function grammarQuiz(d) {
+  const i = weekIndex(d);
+  if (Q[i]) return parseQ(Q[i]);
+  if (MIX[i]) return MIX[i].flatMap((j) => (Q[j] ? parseQ(Q[j]).slice(0, 4) : []));
+  return [];
+}
+export const grammarFor = (d) => GRAMMAR[weekIndex(d)];
 const GRAMMAR_DAILY = {
   1: (g) => 'Lee la regla y los ejemplos de la semana en voz alta y escribe 3 frases propias.',
-  2: (g) => (g === GRAMMAR[0] ? 'Lee la regla y los ejemplos en voz alta. Luego: ' : 'Drill: ') + g.drill,
+  2: (g) => (g === GRAMMAR[0] ? 'Lee la regla y haz los ejercicios de la tarjeta de gramática. Luego, en voz alta: ' : 'Ejercicios de la tarjeta + drill: ') + g.drill,
   3: (g) => 'Traduce mentalmente 5 cosas de tu día al inglés usando el tema de la semana.',
   4: (g) => 'Drill en voz alta, sin escribir: ' + g.drill,
-  5: (g) => 'Pídele a una IA o a tu profe 10 ejercicios de "' + g.title + '" y corrígelos.',
+  5: (g) => 'Repite los ejercicios de la tarjeta de gramática hasta sacar 8/8.',
   6: (g) => 'Usa el tema de la semana al menos 3 veces en tu práctica oral de hoy.',
 };
 
