@@ -89,8 +89,21 @@ function pickVoice() {
   VOICE = us.find((v) => /samantha|google us|aaron|nicky|ava|allison/i.test(v.name)) || us[0] || null;
 }
 if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
-let saidOnce = false;
+// Primero intenta el audio pregrabado (suena siempre en el celular, incluso con modo silencio);
+// si no existe, usa la voz del navegador.
+const PLAYER = new Audio();
+PLAYER.preload = 'auto';
 function say(text) {
+  if ('speechSynthesis' in window && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel();
+  PLAYER.pause();
+  PLAYER.src = `audio/${C.audioKey(text)}.mp3`;
+  PLAYER.currentTime = 0;
+  const p = PLAYER.play();
+  if (p) p.catch((err) => { if (err?.name !== 'AbortError') sayTTS(text); });
+  PLAYER.onerror = () => sayTTS(text);
+}
+let saidOnce = false;
+function sayTTS(text) {
   if (!('speechSynthesis' in window)) return alert('Este navegador no tiene voz. Prueba abrir la app desde Safari (iPhone) o Chrome (Android).');
   const synth = window.speechSynthesis;
   // En iPhone, speak() debe ejecutarse directo en el toque; cancel() justo antes hace que a veces no suene.

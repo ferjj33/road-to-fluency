@@ -265,3 +265,17 @@ export function tasksFor(d) {
     review,
   ];
 }
+
+// ---------- Audio pregrabado (voz Samantha, EE. UU.) ----------
+// Cada texto con 🔊 tiene un mp3 en app/audio/<clave>.mp3, generado en la Mac con scripts/build-audio.mjs.
+export const speakText = (t) => String(t).replace(/\(.*?\)/g, '').replace(/\s+/g, ' ').trim();
+export function audioKey(t) {
+  const s = speakText(t);
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return h.toString(16).padStart(8, '0');
+}
+/** Todos los textos de gramática que tienen 🔊 (ejemplos y frases completas de los ejercicios). */
+export function grammarTexts() {
+  return [...GRAMMAR.flatMap((g) => g.ex), ...Object.values(Q).flatMap((t) => parseQ(t).map((x) => x.s.replace('___', x.ok)))];
+}
