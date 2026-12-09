@@ -78,7 +78,7 @@ const SPEAK = {
     'Grábate 2 min contando tu fin de semana. Escúchate y cuenta las muletillas (eh, este, like, you know). Anota el número.',
     'Pausa en vez de muletilla: responde 5 preguntas en voz alta. Cuando dudes, haz silencio 1 segundo o usa una frase puente del banco.',
     'Describe tu trabajo en 90 segundos usando al menos 3 expresiones del día.',
-    'Self-talk: narra en inglés, en voz alta, 5 minutos de lo que estás haciendo (cocinar, caminar, ordenar).',
+    'Self-talk: narra en voz alta 5 min de lo que estás haciendo, siempre con contracciones (I\'m, it\'s, we\'re, I\'ve). Si dudas, di "um", nunca "eh".',
     'Opinión en 60 s sobre una noticia: postura → razón → ejemplo. Usa "The way I see it" o "I\'d say".',
     'Repite la grabación del lunes con el mismo tema y compara el conteo de muletillas.',
   ],
@@ -104,7 +104,7 @@ const SPEAK = {
     'NYC: perdido en el subway. Pide indicaciones, entiende la respuesta rápida y confirma ("So I take the Q uptown?").',
     'NYC: evento de networking o after-office. Preséntate, cuenta qué haces en marketing en 30 s y haz 3 preguntas de seguimiento.',
     'NYC: improvisa 5 situaciones de 60 s (reserva mal hecha, Uber, tienda, cumplido, pedir una foto). Sin preparación.',
-    'Re-graba el audio del día 1 y compara. Luego 30 min de conversación libre: cero español y menos de 3 muletillas por minuto.',
+    'Re-graba las 4 preguntas del diagnóstico, ponlas en Desktop/Ingles/audios y pídele a Claude que las compare con las del 8/12. Luego 30 min de conversación libre.',
   ],
 };
 const LISTEN = {
@@ -130,9 +130,9 @@ export const GRAMMAR = [
   { title: 'Present perfect vs past simple', rule: 'Pasado con momento terminado (yesterday, last week, in 2022) → past simple. Experiencia o algo que sigue hasta hoy (ever, never, since, for, so far) → have + participio. "Since" casi siempre pide present perfect.',
     ex: ['I\'ve never been to New York.', 'I haven\'t seen him since March.', 'We launched the campaign last Monday.'],
     drill: 'Haz 5 preguntas "Have you ever…?" y respóndelas con un detalle en past simple ("Yeah, I went there in 2019").' },
-  { title: 'Repaso: condicionales y present perfect', rule: 'Semana de fiestas: repasa las tres semanas anteriores. Foco en que te salga sin pensar en conversación.',
-    ex: ['If I\'d known, I would\'ve come.', 'Have you ever tried a bagel with lox?', 'If you\'re free, let\'s grab a bite.'],
-    drill: 'Mezcla: 3 frases de cada tema de las semanas 1-3, en voz alta y rápido.' },
+  { title: 'Contar historias en pasado', rule: 'En tus audios pasaste al presente en medio de las historias ("I have to talk", "they like"). Si empezaste en pasado, sigue en pasado: had to, liked, handled. Make a mistake (no "have"). Last weekend / last week, sin "in the".',
+    ex: ['So I had to call the client and explain what happened.', 'They appreciated our honesty and how we handled it.', 'Last weekend I went to a great sushi place.'],
+    drill: 'Vuelve a contar la historia del presupuesto gastado en un día (pregunta 2 del diagnóstico) en 90 s, todo en pasado y con contracciones.' },
   { title: 'Modales de deducción', rule: 'Seguro: must be / must have + participio. Imposible: can\'t be / can\'t have (¡no "mustn\'t have"!). Posible: might / may / could (have). Muy usado en charla casual: "You must be tired".',
     ex: ['She must have missed the train.', 'He can\'t have seen the email, or he\'d have replied.', 'They might be stuck in traffic.'],
     drill: 'Reacciona a 5 situaciones con deducción: "He\'s not answering" → "He must be in a meeting".' },
@@ -157,9 +157,9 @@ export const GRAMMAR = [
   { title: 'Perfect continuous y past perfect', rule: 'have been + -ing: actividad que empezó antes y sigue (o acaba de terminar). had been + -ing / had + participio: algo anterior a otro momento del pasado.',
     ex: ['I\'ve been working on this deck all morning.', 'We\'d been waiting for an hour when they called.', 'By the time I got there, the meeting had started.'],
     drill: 'Responde "How long have you been…?" sobre 5 cosas de tu vida y cuenta una anécdota con "had already…".' },
-  { title: 'Preposiciones dependientes', rule: 'Se aprenden en bloque: good at, interested in, responsible for, depend on, focus on, aware of, in charge of, on behalf of, in terms of.',
-    ex: ['I\'m not very good at small talk.', 'It depends on the budget.', 'In terms of reach, the campaign did great.'],
-    drill: 'Describe tu rol en marketing usando 6 de estas preposiciones.' },
+  { title: 'Pronombres relativos: who, which, that', rule: 'Who sólo para personas. Para cosas y lugares: that o which ("mistakes that are easy to fix", "places that tourists don\'t visit"). En tus audios usaste "who" para cosas dos veces.',
+    ex: ['Most of the mistakes are easy to fix, but they\'re hard to explain.', 'I want to see the parts of New York that tourists don\'t usually visit.', 'The client who called yesterday wants a new proposal.'],
+    drill: 'Describe 5 cosas de tu trabajo y 5 lugares de NY con that / which / who.' },
   { title: 'Artículos', rule: 'Sin artículo: generalidades ("Marketing is tough"), parques, calles y la mayoría de ciudades ("Central Park", "Fifth Avenue"). A/an: primera mención. The: algo ya conocido o único (the Empire State Building, the subway).',
     ex: ['I\'m staying at a hotel near Central Park.', 'Marketing is a tough industry.', 'Let\'s take the subway to the Brooklyn Bridge.'],
     drill: 'Describe tu itinerario de NY (5 lugares) cuidando los artículos.' },
@@ -172,7 +172,7 @@ export const GRAMMAR = [
   { title: 'Repaso intensivo 2: todo lo que fallaste', rule: 'Present perfect con since, used to, look forward to + -ing, would you mind + -ing, preguntas indirectas, So do I.',
     ex: ['I haven\'t been here since 2019.', 'Would you mind taking a picture of us?', 'Do you know what time it closes?'],
     drill: 'Pídele a una IA 20 frases mezcladas para completar sobre estos temas y apunta las que fallas.' },
-  { title: 'Tiempos para contar historias', rule: 'Para narrar: past simple (los hechos), past continuous (el fondo: "I was walking…"), past perfect (algo anterior). Te va a servir para contar tu viaje.',
+  { title: 'Repaso final: preposiciones y contar tu viaje', rule: 'Preposiciones fijas (good at, depend on, interested in, in charge of, in terms of) y narración en pasado con past continuous para el fondo ("I was walking…"). Te va a servir para contar tu viaje.',
     ex: ['I was walking down Fifth Avenue when it started raining.', 'We had just sat down when the waiter came.', 'It turned out the place was closed.'],
     drill: 'Cuenta en 2 min la mejor historia de un viaje anterior usando los tres tiempos.' },
 ];
@@ -202,6 +202,14 @@ When ___ the campaign?|did you launch|have you launched|you launched|"When" preg
 I ___ my passport yet.|haven't renewed|didn't renew|don't renew|"Yet" → present perfect.
 They ___ the office two weeks ago.|moved|have moved|move|"Ago" → past simple.
 This is the first time I ___ to the US.|'ve been|went|am|"The first time" → present perfect.`,
+  3: `Last week the client ___ us with a huge request.|called|calls|has called|Historia terminada → past simple.
+So I ___ to talk to the client and explain everything.|had|have|has|Contando el pasado: had to, no have to.
+They ___ our honesty.|appreciated|appreciate|are appreciating|Mantén el pasado durante toda la historia.
+He ___ a big mistake with the budget.|made|had|did|Colocación fija: make a mistake.
+We ___ through Brooklyn when it started to rain.|were walking|walked|are walking|Acción en curso interrumpida → past continuous.
+By the time I noticed, the account ___ the whole budget.|had spent|spent|has spent|Algo anterior a otro momento pasado → past perfect.
+___ weekend I went to a great sushi place.|Last|In the last|The last|"Last weekend" va sin preposición ni artículo.
+In the end, everything ___ fine.|turned out|turns out|has turned out|Cierre de la historia en pasado.`,
   4: `You ___ be exhausted after that flight.|must|can't|should have|Deducción segura en presente → must.
 That ___ be Mike. He's in Chicago this week.|can't|mustn't|must|Imposible → can't (no mustn't).
 She's not replying. She ___ be in a meeting.|might|must to|can't have|Posibilidad → might.
@@ -211,7 +219,7 @@ I ___ left my keys at the office. I'm not sure.|might have|must|can't|Posible en
 "I've been working since 6 a.m." "You ___ be starving!"|must|might have|can't|Reacción típica: must be.
 The deal ___ fallen through. They're still negotiating.|can't have|must have|might|Imposible → can't have.`,
 };
-const MIX = { 3: [0, 1, 2], 15: [0, 1, 4], 16: [0, 1, 2, 4] };
+const MIX = { 15: [0, 1, 3, 4], 16: [0, 1, 2, 3, 4] };
 const parseQ = (txt) => txt.trim().split('\n').map((l) => { const [s, ok, a, b, why] = l.split('|'); return { s, ok, opts: [ok, a, b], why }; });
 export const weekIndex = (d) => Math.min(GRAMMAR.length - 1, Math.max(0, Math.floor((diffDays(START, d) + 1) / 7)));
 /** Ejercicios de la semana (vacío si todavía no se cargaron). */

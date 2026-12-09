@@ -63,7 +63,7 @@ Resultados más débiles: condicionales 1/5, modales de deducción 1/3, used to 
 | 7 dic | Condicionales 1 y 2 |
 | 14 dic | Condicional 3, mixtos y should've / could've / would've |
 | 21 dic | Present perfect vs past simple |
-| 28 dic | Repaso (fiestas) |
+| 28 dic | Contar historias en pasado |
 | 4 ene | Modales de deducción |
 | 11 ene | Futuro: planes, going to y will |
 | 18 ene | Used to / be used to / get used to |
@@ -72,12 +72,20 @@ Resultados más débiles: condicionales 1/5, modales de deducción 1/3, used to 
 | 8 feb | Preguntas indirectas |
 | 15 feb | Reported speech |
 | 22 feb | Perfect continuous y past perfect |
-| 1 mar | Preposiciones dependientes |
+| 1 mar | Pronombres relativos: who, which, that |
 | 8 mar | Artículos |
 | 15 mar | Lenguaje diplomático con clientes |
 | 22 mar | Repaso intensivo: condicionales y deducción |
 | 29 mar | Repaso intensivo: todo lo que fallaste |
-| 5 abr | Tiempos para contar historias |
+| 5 abr | Repaso final: preposiciones y contar tu viaje |
+
+### Línea base hablada (8/12/2026, 4 audios, unos 7 minutos)
+| Métrica | Hoy | Meta 10 ene | Meta 14 feb | Meta 21 mar | Meta viaje |
+|---|---|---|---|---|---|
+| Muletillas por minuto ("eh", "uh", "um") | 8,4 | 6 | 4 | 3 | menos de 3 |
+| Palabras por minuto | unas 85 | 95 | 105 | 115 | 120 o más |
+
+Patrones a corregir: el "eh" en castellano, repetir palabras al arrancar ("I, I, I"), pasar al presente al contar historias, "who" para cosas, pocas contracciones (suena formal), calcos del español ("at the first hour", "in the last weekend", "difficult to understand to") y "really, really" como único intensificador.
 
 **Métrica clave de muletillas:** cada lunes te grabas 2 minutos y anotas cuántas muletillas usaste. La app grafica la tendencia en *Progreso*. Una meta razonable para el viaje es menos de 3 por minuto.
 
